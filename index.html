@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>จับฉลากของขวัญ 5/15 🎁</title>
+<style>
+body{
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  background: radial-gradient(circle at top, #1b1f3b, #0b0e1a);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+.card{
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  padding:24px;
+  border-radius:20px;
+  width:92%;
+  max-width:420px;
+  text-align:center;
+  box-shadow:0 0 30px rgba(0,255,255,0.25);
+  animation: glow 3s infinite alternate;
+}
+@keyframes glow{
+  from{box-shadow:0 0 20px rgba(0,255,255,.3)}
+  to{box-shadow:0 0 45px rgba(255,0,255,.6)}
+}
+.logo{
+  font-size:28px;
+  font-weight:bold;
+  cursor:pointer;
+}
+input{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:none;
+  font-size:18px;
+  margin-top:15px;
+}
+button{
+  width:100%;
+  margin-top:15px;
+  padding:14px;
+  border-radius:14px;
+  border:none;
+  font-size:18px;
+  font-weight:bold;
+  background: linear-gradient(135deg,#00f5ff,#ff00e0);
+  color:black;
+}
+.result{
+  margin-top:20px;
+  font-size:22px;
+  min-height:60px;
+}
+.footer{
+  font-size:12px;
+  opacity:.6;
+  margin-top:18px;
+}
+.confetti{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo" id="logo">🎁 จับฉลากของขวัญ 5/15</div>
+  <div style="margin-top:6px;opacity:.8">สวัสดี ใส่เลขที่ของคุณแล้วกดสุ่ม</div>
+  <input id="num" type="number" placeholder="เลขที่ของคุณ (1-37)" />
+  <button onclick="draw()">🎲 สุ่มของขวัญ</button>
+  <div class="result" id="result"></div>
+  <div class="footer">เว็บนี้สร้างขึ้นโดย Naphat </div>
+</div>
+<canvas class="confetti" id="fx"></canvas>
+<audio id="sound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7c3a1f4c9a.mp3"></audio>
+<script>
+// ====== DATA ======
+const names = {
+1:'ก้อง',2:'วิน',3:'ไบร์ท',4:'บิ้ก',5:'เทียน',6:'น้องพอล',7:'โก้กมลา',8:'เกล้า',9:'ภูมิ',10:'เต็ม',11:'ปัน',12:'จีโน่',13:'ซัน',14:'เต้',15:'บังฟา',16:'ลุงพล',17:'ซี',18:'ไม้เอก',19:'แบ้ง',20:'อู๋ตัวยาว',21:'อินดี้',22:'ใบเฟิร์น',23:'นีน',24:'กวาง',25:'แคท',26:'ณัฐ',27:'ณมล นะมน',28:'พะแพง',29:'ออม',30:'แพรวา',31:'ยู',32:'นุ้ก',33:'แพรขวัญ',34:'มีน',35:'น้องนุ่น',36:'อันดา',37:'แนน ปิ๊'
+};
+let used = JSON.parse(localStorage.getItem('gift_used')||'{}');
+
+// ====== DRAW ======
+function draw(){
+  const id = Number(num.value);
+  if(!names[id]) return alert('เลขที่ไม่ถูกต้อง');
+  if(used[id]){
+    result.innerHTML = `🎯 คุณได้เลขที่ <b>${used[id]}</b><br>(${names[used[id]]})`;
+    return;
+  }
+  let target;
+  if(id===28) target=8;
+  else if(id===8) target=28;
+  else{
+    const free = Object.keys(names).filter(n=>!Object.values(used).includes(Number(n)) && n!=id && !(id==28&&n==8) && !(id==8&&n==28));
+    target = Number(free[Math.floor(Math.random()*free.length)]);
+  }
+  used[id]=target;
+  localStorage.setItem('gift_used',JSON.stringify(used));
+  result.innerHTML = `🎉 ได้เลขที่ <b>${target}</b><br>(${names[target]}) 🎁`;
+  celebrate();
+}
+
+// ====== EFFECT ======
+function celebrate(){
+  sound.currentTime=0; sound.play();
+  const c = fx, ctx = c.getContext('2d');
+  c.style.display='block';
+  c.width = innerWidth; c.height = innerHeight;
+  let particles = Array.from({length:120},()=>({
+    x: Math.random()*c.width,
+    y: -20,
+    r: Math.random()*6+4,
+    v: Math.random()*3+2,
+    hue: Math.random()*360
+  }));
+  let frames = 0;
+  function loop(){
+    ctx.clearRect(0,0,c.width,c.height);
+    particles.forEach(p=>{
+      p.y += p.v;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = `hsl(${p.hue},100%,60%)`;
+      ctx.fill();
+    });
+    frames++;
+    if(frames < 80) requestAnimationFrame(loop);
+    else{
+      ctx.clearRect(0,0,c.width,c.height);
+      c.style.display='none';
+    }
+  }
+  loop();
+}
+
+// ====== SECRET RESET ======
+let tap=0;
+logo.onclick=()=>{tap++;if(tap==5){localStorage.removeItem('gift_used');alert('Reset สำเร็จ');tap=0;}};
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.key==='8')localStorage.removeItem('gift_used');});
+if(location.search.includes('admin=gift28')){localStorage.removeItem('gift_used');history.replaceState({},'',location.pathname);}
+</script>
+</body>
+</html>
